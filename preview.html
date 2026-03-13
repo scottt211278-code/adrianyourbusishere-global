@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Unblocked Games</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<style>
+
+body{
+    margin:0;
+    font-family:Segoe UI,Arial,sans-serif;
+    background:#0f172a;
+    color:white;
+}
+
+header{
+    padding:20px;
+    text-align:center;
+    font-size:28px;
+    font-weight:600;
+    background:#020617;
+    border-bottom:1px solid #1e293b;
+}
+
+#search{
+    width:300px;
+    padding:10px;
+    margin-top:15px;
+    border:none;
+    border-radius:8px;
+    background:#1e293b;
+    color:white;
+}
+
+.container{
+    padding:30px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+    gap:20px;
+}
+
+.game{
+    background:#1e293b;
+    border-radius:12px;
+    overflow:hidden;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.game:hover{
+    transform:scale(1.05);
+}
+
+.game img{
+    width:100%;
+    height:140px;
+    object-fit:cover;
+}
+
+.game-title{
+    padding:10px;
+    text-align:center;
+    font-size:15px;
+}
+
+#player{
+    display:none;
+    height:100vh;
+    width:100%;
+}
+
+#player iframe{
+    width:100%;
+    height:calc(100vh - 60px);
+    border:none;
+}
+
+.back{
+    padding:15px;
+    background:#020617;
+    border-bottom:1px solid #1e293b;
+    cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+Unblocked Games
+<br>
+<input id="search" placeholder="Search games...">
+</header>
+
+<div class="container">
+<div id="games" class="grid"></div>
+</div>
+
+<div id="player">
+<div class="back" onclick="goBack()">⬅ Back to Games</div>
+<iframe id="gameFrame"></iframe>
+</div>
+
+<script>
+
+const gamesContainer = document.getElementById("games")
+const search = document.getElementById("search")
+
+let gamesData = []
+
+async function loadGames(){
+
+    const res = await fetch("https://raw.githubusercontent.com/swarmintelli/Unblocked-Games-CDN/main/games.json")
+    gamesData = await res.json()
+
+    displayGames(gamesData)
+}
+
+function displayGames(list){
+
+    gamesContainer.innerHTML = ""
+
+    list.forEach(game=>{
+
+        const div = document.createElement("div")
+        div.className = "game"
+
+        div.innerHTML = `
+            <img src="${game.game_image_icon}">
+            <div class="game-title">${game.name}</div>
+        `
+
+        div.onclick = () => playGame(game.iframe)
+
+        gamesContainer.appendChild(div)
+    })
+}
+
+function playGame(url){
+
+    document.querySelector(".container").style.display="none"
+    document.getElementById("player").style.display="block"
+
+    document.getElementById("gameFrame").src = url
+}
+
+function goBack(){
+
+    document.getElementById("player").style.display="none"
+    document.querySelector(".container").style.display="block"
+
+    document.getElementById("gameFrame").src = ""
+}
+
+search.addEventListener("input",()=>{
+
+    const value = search.value.toLowerCase()
+
+    const filtered = gamesData.filter(g =>
+        g.name.toLowerCase().includes(value)
+    )
+
+    displayGames(filtered)
+
+})
+
+loadGames()
+
+</script>
+
+</body>
+</html>
